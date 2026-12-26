@@ -71,3 +71,9 @@ function submitContract(payload) {
     lock.releaseLock();
   }
 }
+
+    return { ok: true, reference: reference };
+  } finally {
+    lock.releaseLock();
+  }
+}
