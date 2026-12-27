@@ -1,0 +1,12 @@
+<!DOCTYPE html><base target="_blank"><style>body{font:15px system-ui;background:#eaf6fa;color:#243047;margin:20px}article{background:#fff;padding:14px;margin:10px 0;border-left:4px solid #1d2f70}button,input{font:inherit;padding:7px;margin:3px}</style>
+<h1>Agreements</h1><input id="q" placeholder="Client no, reference, name, email"><button onclick="load()">Search</button><p id="m"></p><div id="l"></div>
+<script>
+const $=i=>document.getElementById(i),fail=e=>$('m').textContent=e.message;
+function load(){google.script.run.withFailureHandler(fail).withSuccessHandler(rows=>{$('l').textContent='';rows.forEach(r=>{
+const a=document.createElement('article');
+[r.ref+' · '+r.status,r.name+' · '+r.email,'Submitted '+r.submitted+(r.decided?' · Decided '+r.decided:''),r.notes].forEach(t=>{const p=document.createElement('div');p.textContent=t;a.append(p)});
+if(r.pdf){const x=document.createElement('a');x.href=r.pdf;x.textContent='Open PDF';a.append(x,document.createElement('br'))}
+[['approve','Accept'],['reject','Reject'],['request','Request corrections'],['reopen','Authorise editing'],['note','Add note']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{const n=prompt(t+' – note (optional)');if(n===null)return;$('m').textContent='Working…';google.script.run.withFailureHandler(fail).withSuccessHandler(()=>{$('m').textContent='Done';load()}).adminAct(r.ref,k,n)};a.append(b)});
+$('l').append(a)})}).adminList($('q').value)}
+load();
+</script>
